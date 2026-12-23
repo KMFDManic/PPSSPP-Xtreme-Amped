@@ -907,6 +907,21 @@ static unsigned long MY_getauxval(int aux)
 #endif
 // MY_HWCAP_CHECK_FUNC (ASIMD)
 #elif defined(MY_CPU_ARM)
+/* Xtreme: Legacy ARM Linux header compatibility */
+#if defined(__linux__)
+#ifndef HWCAP2_AES
+#define HWCAP2_AES (1UL << 0)
+#endif
+#ifndef HWCAP2_SHA1
+#define HWCAP2_SHA1 (1UL << 2)
+#endif
+#ifndef HWCAP2_SHA2
+#define HWCAP2_SHA2 (1UL << 3)
+#endif
+#ifndef HWCAP2_CRC32
+#define HWCAP2_CRC32 (1UL << 4)
+#endif
+#endif
   #define MY_HWCAP_CHECK_FUNC(name) \
   BoolInt CPU_IsSupported_ ## name(void) { return (MY_getauxval(AT_HWCAP2) & (HWCAP2_ ## name)); }
   MY_HWCAP_CHECK_FUNC_2(NEON, NEON)
