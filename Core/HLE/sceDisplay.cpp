@@ -1278,7 +1278,10 @@ int sceDisplaySetFramebuf(MIPSState *mips, u32 topaddr, int linesize, int pixelf
 		}
 
 		// 1001 to account for NTSC timing (59.94 fps.)
-		u64 expected = msToCycles(1001) / framerate - LEEWAY_CYCLES_PER_FLIP;
+		// Xtreme: use the selected target for the existing flip limiter.
+		const int xtremeFPS = __DisplayGetXtremeForcedFPS();
+		const int targetFPS = xtremeFPS != 0 ? xtremeFPS : framerate;
+		u64 expected = msToCycles(1001) / targetFPS - LEEWAY_CYCLES_PER_FLIP;
 		lastFlipCycles = now;
 		nextFlipCycles = std::max(lastFlipCycles, nextFlipCycles) + expected;
 	}
@@ -1335,8 +1338,10 @@ bool __DisplayLimitTo30FPS() {
 		pacedFrameDoneTicks = 0;
 		flippedSincePacedFrame = false;
 	}
-	if (fps != 0)
-		return true;
+	if (fps != 0) {
+		// Xtreme: ForceMax60FPS games use the flip limiter, not both limiters.
+		return !PSP_CoreParameter().compat.flags().ForceMax60FPS;
+	}
 	switch ((FrameRateLimit30)g_Config.iLimitFrameRateTo30) {
 	case FrameRateLimit30::ALWAYS: return true;
 	case FrameRateLimit30::OFF: return false;
