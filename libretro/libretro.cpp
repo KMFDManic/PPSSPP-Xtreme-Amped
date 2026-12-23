@@ -55,6 +55,8 @@
 #include "Core/CoreTiming.h"
 #include "Core/HW/Display.h"
 #include "Core/CwCheat.h"
+#include "Core/RetroAchievements.h"
+#include "Core/HLE/sceNet.h"
 #include "Core/ELF/ParamSFO.h"
 
 #include "GPU/GPUState.h"
@@ -556,6 +558,75 @@ static void check_dynamic_variables(CoreParameter &coreParam) {
 
 extern int DefaultDepthRaster();
 
+// Xtreme: experimental native game speed patches, applied on the emulation thread.
+static std::atomic<int> xtremeGameSpeed{0};
+static u32 xtremeSpeedAddress = 0;
+static u32 xtremeSpeedOriginal = 0;
+static u32 xtremeSpeedLast = 0;
+
+static void XtremeResetGameSpeed() {
+   xtremeSpeedAddress = xtremeSpeedOriginal = xtremeSpeedLast = 0;
+}
+
+static void XtremeApplyGameSpeed() {
+   int percent = xtremeGameSpeed.load(std::memory_order_relaxed);
+   if (Achievements::HardcoreModeActive() || !NetworkAllowSpeedControl())
+      percent = 0;
+   if (!percent && !xtremeSpeedAddress)
+      return;
+   if (!currentMIPS)
+      return;
+   const std::string id = g_paramSFO.GetDiscID();
+   const bool racing = id == "ULUS10021" || id == "ULES00108";
+   const u32 normal = racing ? 0x3D4CCCCD : 1000;
+   if (!xtremeSpeedAddress) {
+      u32 candidates[2] = {};
+      if (id == "ULUS10021") {
+         candidates[0] = 0x08BE7C24;
+         candidates[1] = 0x08BDAFAC;
+      } else if (id == "ULES00108") {
+         candidates[0] = 0x08BE6044;
+      } else if (id == "UCUS98737") {
+         candidates[0] = 0x08BFA2A8;
+      } else if (id == "UCUS98653") {
+         candidates[0] = 0x08B2D8F8;
+      }
+      u32 match = 0;
+      for (u32 addr : candidates) {
+         if (addr && Memory::IsValidRange(addr, 4) && Memory::ReadUnchecked_U32(addr) == normal) {
+            if (match) return;  // Xtreme: ambiguous revision, do not patch.
+            match = addr;
+         }
+      }
+      if (!match) return;
+      xtremeSpeedAddress = match;
+      xtremeSpeedOriginal = xtremeSpeedLast = normal;
+   }
+   if (!Memory::IsValidRange(xtremeSpeedAddress, 4)) {
+      XtremeResetGameSpeed();
+      return;
+   }
+   const u32 current = Memory::ReadUnchecked_U32(xtremeSpeedAddress);
+   // Xtreme: never overwrite an unexpected value or an unrelated patch.
+   if (current != xtremeSpeedOriginal && current != xtremeSpeedLast)
+      return;
+   u32 target = xtremeSpeedOriginal;
+   if (percent) {
+      if (racing) {
+         float value = 0.05f * (percent / 100.0f);
+         memcpy(&target, &value, sizeof(target));
+      } else {
+         target = 10 * percent;
+      }
+   }
+   if (current != target) {
+      Memory::WriteUnchecked_U32(target, xtremeSpeedAddress);
+      currentMIPS->InvalidateICacheRangeDeferred(xtremeSpeedAddress, 4);
+   }
+   xtremeSpeedLast = target;
+   if (!percent) XtremeResetGameSpeed();
+}
+
 static void check_variables(CoreParameter &coreParam)
 {
 
@@ -686,6 +757,10 @@ static void check_variables(CoreParameter &coreParam)
 
    var.key = "ppsspp_xtreme_forced_fps";
    __DisplaySetXtremeForcedFPS(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? atoi(var.value) : 0);
+
+   var.key = "ppsspp_xtreme_game_speed";
+   int xtremePercent = environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? atoi(var.value) : 0;
+   xtremeGameSpeed.store(xtremePercent >= 50 && xtremePercent <= 400 ? xtremePercent : 0, std::memory_order_relaxed);
 
    var.key = "ppsspp_cache_iso";
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
@@ -1482,6 +1557,7 @@ namespace Libretro {
          gpu->BeginHostFrame(displayLayoutConfig);
       }
 
+      XtremeApplyGameSpeed();
       PSP_RunLoopWhileState();
       switch (coreState) {
       case CORE_NEXTFRAME:
@@ -1878,6 +1954,7 @@ void retro_run(void) {
 
       // BootState is BootState::Complete.
       // Here's where we finish the boot process.
+      XtremeResetGameSpeed();
       coreState = CORE_RUNNING_CPU;
       g_bootErrorString.clear();
       g_pendingBoot = false;

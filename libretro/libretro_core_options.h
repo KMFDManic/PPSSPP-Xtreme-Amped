@@ -281,6 +281,30 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
+      "ppsspp_xtreme_game_speed",
+      "Xtreme Game Speed Modifier",
+      NULL,
+      "Experimental native game timing patches for supported Midnight Club 3 and US God of War versions. Independent of FPS and PSP CPU clock. Disabled by default. Unexpected memory values are not patched.",
+      NULL,
+      "system",
+      {
+         { "disabled", "Disabled" },
+         { "50", "X0.50" },
+         { "75", "X0.75" },
+         { "100", "X1.00" },
+         { "110", "X1.10" },
+         { "125", "X1.25" },
+         { "150", "X1.50" },
+         { "175", "X1.75" },
+         { "200", "X2.00" },
+         { "250", "X2.50" },
+         { "300", "X3.00" },
+         { "400", "X4.00" },
+         { NULL, NULL },
+      },
+      "disabled"
+   },
+   {
       "ppsspp_memstick_inserted",
       "Memory Stick Inserted",
       NULL,
