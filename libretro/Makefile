@@ -300,7 +300,7 @@ else ifneq (,$(findstring armv,$(platform)))
 	ifneq (,$(findstring gles,$(platform)))
 		GLES := 1
 		GL_LIB := -lGLESv2 -lEGL
-		# Xtreme: use GLES/EGL stubs when available.
+		# Xtreme: ARM32 GLES/EGL compatibility.
 		ifeq ($(platform),armv-gles-neon-hardfloat)
 			ifneq ($(wildcard /opt/gles-stubs/include/GLES2/gl2.h),)
 				INCFLAGS += -I/opt/gles-stubs/include
@@ -328,6 +328,10 @@ else ifneq (,$(findstring armv,$(platform)))
 	endif
 	CPUFLAGS += -D__arm__ -DARM_ASM
 	LDFLAGS += -lrt -ldl
+	# Xtreme: static GCC runtime linking for legacy ARM32 systems.
+	ifeq ($(platform),armv-gles-neon-hardfloat)
+		LDFLAGS += -static-libstdc++ -static-libgcc
+	endif
 
 # emscripten
 else ifeq ($(platform), emscripten)
