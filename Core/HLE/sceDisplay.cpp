@@ -1323,6 +1323,10 @@ void __DisplaySetXtremeForcedFPS(int fps) {
 	xtremeForcedFPS.store(fps >= 10 && fps <= 60 && fps % 5 == 0 ? fps : 0, std::memory_order_relaxed);
 }
 
+int __DisplayGetXtremeForcedFPS() {
+	return xtremeForcedFPS.load(std::memory_order_relaxed);
+}
+
 bool __DisplayLimitTo30FPS() {
 	const int fps = xtremeForcedFPS.load(std::memory_order_relaxed);
 	if (fps != xtremePaceFPS) {

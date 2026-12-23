@@ -35,6 +35,7 @@ void __DisplaySetFramebuf(u32 topaddr, int linesize, int pixelformat, int sync);
 bool __DisplayLimitTo30FPS();
 // Xtreme: override GE pacing with a target of 10-60 FPS, or 0 for original behavior.
 void __DisplaySetXtremeForcedFPS(int fps);
+int __DisplayGetXtremeForcedFPS();
 void __DisplaySetXtremeHostThrottle(bool enabled);
 // For that: when the GE should be done with a list that started at listStartTicks and would be done
 // at doneTicks, so its frame goes up every other vblank. Returns doneTicks or later.

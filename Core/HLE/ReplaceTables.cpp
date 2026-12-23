@@ -1999,6 +1999,9 @@ static int Hook_soltrigger_render_ucschar(MIPSState *mips) {
 // Hooks the game's flip function on entry: its only syscall is sceDisplaySetFrameBuf, so the wait comes
 // right after the flip.
 static int Hook_gow_fps_hack(MIPSState *mips) {
+	// Xtreme: the GE pacing override owns timing when selected.
+	if (__DisplayGetXtremeForcedFPS() != 0)
+		return 0;
 	if (PSP_CoreParameter().compat.flags().GoWFramerateHack60 || PSP_CoreParameter().compat.flags().FramerateHack30) {
 		if (PSP_CoreParameter().compat.flags().FramerateHack30) {
 			hleWaitVblanksAfterNextSyscall(2);
