@@ -44,6 +44,7 @@
 #include "Core/Core.h"
 #include "Core/MIPS/MIPS.h"
 #include "Core/HLE/sceCtrl.h"
+#include "Core/HLE/sceDisplay.h"
 #include "Core/HLE/sceUtility.h"
 #include "Core/HLE/__sceAudio.h"
 #include "Core/HW/MemoryStick.h"
@@ -674,6 +675,10 @@ static void check_variables(CoreParameter &coreParam)
    var.key = "ppsspp_locked_cpu_speed";
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)
       g_Config.iLockedCPUSpeed = atoi(var.value);
+
+   // Xtreme: GE frame pacing override.
+   var.key = "ppsspp_xtreme_forced_fps";
+   __DisplaySetXtremeForcedFPS(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? atoi(var.value) : 0);
 
    var.key = "ppsspp_cache_iso";
    if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value)

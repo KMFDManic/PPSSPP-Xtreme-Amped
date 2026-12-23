@@ -33,6 +33,8 @@ void __DisplaySetFramebuf(u32 topaddr, int linesize, int pixelformat, int sync);
 
 // Whether to limit the frame rate to 30fps, from the setting and the compat flag.
 bool __DisplayLimitTo30FPS();
+// Xtreme: override GE pacing with a target of 10-60 FPS, or 0 for original behavior.
+void __DisplaySetXtremeForcedFPS(int fps);
 // For that: when the GE should be done with a list that started at listStartTicks and would be done
 // at doneTicks, so its frame goes up every other vblank. Returns doneTicks or later.
 u64 __DisplayPaceFrameEnd(u64 listStartTicks, u64 doneTicks);

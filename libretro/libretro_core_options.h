@@ -237,6 +237,30 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "111MHz"
    },
    {
+      "ppsspp_xtreme_forced_fps",
+      "Xtreme Forced FPS",
+      NULL,
+      "Adjust GE frame pacing to reduce rendering workload. Disabled retains original game-specific pacing. Actual FPS depends on the game.",
+      NULL,
+      "video",
+      {
+         { "disabled", "Disabled" },
+         { "10", "10 FPS" },
+         { "15", "15 FPS" },
+         { "20", "20 FPS" },
+         { "25", "25 FPS" },
+         { "30", "30 FPS" },
+         { "35", "35 FPS" },
+         { "40", "40 FPS" },
+         { "45", "45 FPS" },
+         { "50", "50 FPS" },
+         { "55", "55 FPS" },
+         { "60", "60 FPS" },
+         { NULL, NULL },
+      },
+      "disabled"
+   },
+   {
       "ppsspp_memstick_inserted",
       "Memory Stick Inserted",
       NULL,

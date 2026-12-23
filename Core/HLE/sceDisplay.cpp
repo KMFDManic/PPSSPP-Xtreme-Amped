@@ -223,6 +223,10 @@ static u64 nextFlipCycles = 0;
 static u64 lastVblankTicks = 0;
 // When the GE was done with the last frame, paced or not. 0 when there's none yet.
 static u64 pacedFrameDoneTicks = 0;
+// Xtreme: option updates may arrive from the frontend thread.
+static std::atomic<int> xtremeForcedFPS{0};
+static int xtremePaceFPS = 0;
+static int xtremePaceRemainder = 0;
 static bool flippedSincePacedFrame = false;
 // Times the game switched to a different framebuffer: its real frame rate, for headless's
 // --frame-stats. Setting the same buffer again (some games do it every vblank) doesn't count.
@@ -331,6 +335,8 @@ void __DisplayInit() {
 	nextFlipCycles = 0;
 	lastVblankTicks = 0;
 	pacedFrameDoneTicks = 0;
+	xtremePaceFPS = 0;
+	xtremePaceRemainder = 0;
 	flippedSincePacedFrame = false;
 	wasPaused = false;
 
@@ -475,6 +481,8 @@ void __DisplayDoState(PointerWrap &p) {
 		lastFlipsTooFrequent = 0;
 		lastVblankTicks = 0;
 		pacedFrameDoneTicks = 0;
+		xtremePaceFPS = 0;
+		xtremePaceRemainder = 0;
 		flippedSincePacedFrame = false;
 	}
 
@@ -1301,7 +1309,20 @@ int __DisplayGetFramebufChanges() {
 	return framebufChanges;
 }
 
+void __DisplaySetXtremeForcedFPS(int fps) {
+	xtremeForcedFPS.store(fps >= 10 && fps <= 60 && fps % 5 == 0 ? fps : 0, std::memory_order_relaxed);
+}
+
 bool __DisplayLimitTo30FPS() {
+	const int fps = xtremeForcedFPS.load(std::memory_order_relaxed);
+	if (fps != xtremePaceFPS) {
+		xtremePaceFPS = fps;
+		xtremePaceRemainder = 0;
+		pacedFrameDoneTicks = 0;
+		flippedSincePacedFrame = false;
+	}
+	if (fps != 0)
+		return true;
 	switch ((FrameRateLimit30)g_Config.iLimitFrameRateTo30) {
 	case FrameRateLimit30::ALWAYS: return true;
 	case FrameRateLimit30::OFF: return false;
@@ -1328,7 +1349,14 @@ u64 __DisplayPaceFrameEnd(u64 listStartTicks, u64 doneTicks) {
 	if (pacedFrameDoneTicks != 0) {
 		// Just after the vblank two on from the one the previous frame was done in. Whether the game flips
 		// as soon as it's done or waits for a vblank, latched or not, the flip lands every other vblank.
-		const s64 paceTicks = VblankAtOrBefore(pacedFrameDoneTicks, frameCycles) + 2 * frameCycles + msToCycles(PACE_MARGIN_MS);
+		// Xtreme: distribute whole vblank intervals to achieve fractional average pacing.
+		int intervals = 2;
+		if (xtremePaceFPS != 0) {
+			xtremePaceRemainder += 60;
+			intervals = xtremePaceRemainder / xtremePaceFPS;
+			xtremePaceRemainder %= xtremePaceFPS;
+		}
+		const s64 paceTicks = VblankAtOrBefore(pacedFrameDoneTicks, frameCycles) + intervals * frameCycles + msToCycles(PACE_MARGIN_MS);
 		endTicks = std::max(endTicks, (u64)paceTicks);
 	}
 	pacedFrameDoneTicks = endTicks;
