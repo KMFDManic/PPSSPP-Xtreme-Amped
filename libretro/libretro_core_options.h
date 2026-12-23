@@ -237,6 +237,16 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "111MHz"
    },
    {
+      "ppsspp_xtreme_gpu_block_transfer",
+      "Xtreme GPU Block Transfer (Restart Required)",
+      NULL,
+      "Disable legacy GPU framebuffer transfers and uploads for performance. May cause graphical issues. Restart content after changing.",
+      NULL,
+      "video",
+      BOOL_OPTIONS,
+      "disabled"
+   },
+   {
       "ppsspp_xtreme_forced_fps",
       "Xtreme Forced FPS",
       NULL,

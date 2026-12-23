@@ -1,3 +1,4 @@
+#include "GPU/XtremeBlockTransfer.h"
 // Copyright (c) 2012- PPSSPP Project.
 
 // This program is free software: you can redistribute it and/or modify
@@ -2561,6 +2562,13 @@ bool FramebufferManagerCommon::NotifyFramebufferCopy(u32 src, u32 dst, int size,
 		}
 	}
 
+	// Xtreme: retain the source-only flush and normal memory copy.
+	if (!g_XtremeGPUBlockTransfer) {
+		if (srcBuffer && !dstBuffer)
+			FlushBeforeCopy();
+		return false;
+	}
+
 	if (!dstBuffer && srcBuffer && channel != RASTER_DEPTH) {
 		// Note - if we're here, we're in a memcpy, not a block transfer. Not allowing IntraVRAMBlockTransferAllowCreateFB.
 		// Technically, that makes BlockTransferAllowCreateFB a bit of a misnomer.
@@ -3025,6 +3033,13 @@ bool FramebufferManagerCommon::NotifyBlockTransferBefore(u32 dstBasePtr, int dst
 	bool srcBuffer = FindTransferFramebuffer(srcBasePtr, srcStride, srcX, srcY, width, height, bpp, false, &srcRect);
 	bool dstBuffer = FindTransferFramebuffer(dstBasePtr, dstStride, dstX, dstY, width, height, bpp, true, &dstRect);
 
+	// Xtreme: bypass GPU block transfers, retain PSP memory copy.
+	if (!g_XtremeGPUBlockTransfer) {
+		if (srcBuffer && !dstBuffer)
+			FlushBeforeCopy();
+		return false;
+	}
+
 	if (srcRect.channel == RASTER_DEPTH) {
 		// Ignore the found buffer if it's not 16-bit - we create a new more suitable one instead.
 		if (dstBuffer && dstRect.channel == RASTER_COLOR && dstRect.vfb->fb_format == GE_FORMAT_8888) {
@@ -3282,6 +3297,10 @@ void FramebufferManagerCommon::NotifyBlockTransferAfter(u32 dstBasePtr, int dstS
 			return;
 		}
 	}
+
+	// Xtreme: preserve direct video output above, skip GPU uploads.
+	if (!g_XtremeGPUBlockTransfer)
+		return;
 
 	if (MayIntersectFramebufferColor(srcBasePtr) || MayIntersectFramebufferColor(dstBasePtr)) {
 		// TODO: Figure out how we can avoid repeating the search here.

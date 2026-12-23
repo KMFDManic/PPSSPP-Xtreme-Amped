@@ -1,3 +1,7 @@
+#include "GPU/XtremeBlockTransfer.h"
+
+bool g_XtremeGPUBlockTransfer = false;
+
 #include "Common/Profiler/Profiler.h"
 
 #include "Common/GPU/thin3d.h"
@@ -625,7 +629,8 @@ u32 GPUCommonHW::CheckGPUFeatures() const {
 		features |= GPU_USE_LIGHT_UBERSHADER;
 	}
 
-	if (PSP_CoreParameter().compat.flags().ClearToRAM) {
+	// Xtreme: legacy block transfer mode also bypasses clear-to-RAM.
+	if (g_XtremeGPUBlockTransfer && PSP_CoreParameter().compat.flags().ClearToRAM) {
 		features |= GPU_USE_CLEAR_RAM_HACK;
 	}
 
