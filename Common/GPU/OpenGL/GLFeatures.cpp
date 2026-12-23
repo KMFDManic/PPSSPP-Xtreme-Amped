@@ -66,7 +66,7 @@ static std::set<std::string> g_set_egl_extensions;
 
 static bool extensionsDone = false;
 static bool useCoreContext = false;
-static bool forceGLES2 = false;
+static bool forceGLES2 = true;
 
 static void ParseExtensionsString(const std::string& str, std::set<std::string> &output) {
 	output.clear();
