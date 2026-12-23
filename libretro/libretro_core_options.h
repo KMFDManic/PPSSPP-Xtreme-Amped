@@ -198,6 +198,22 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "system",
       {
          { "disabled", NULL },
+         { "15MHz",    NULL },
+         { "30MHz",    NULL },
+         { "45MHz",    NULL },
+         { "60MHz",    NULL },
+         { "75MHz",    NULL },
+         { "90MHz",    NULL },
+         { "100MHz",   NULL },
+         { "111MHz",   NULL },
+         { "120MHz",   NULL },
+         { "133MHz",   NULL },
+         { "144MHz",   NULL },
+         { "150MHz",   NULL },
+         { "166MHz",   NULL },
+         { "180MHz",   NULL },
+         { "190MHz",   NULL },
+         { "200MHz",   NULL },
          { "222MHz",   NULL },
          { "266MHz",   NULL },
          { "333MHz",   NULL },
@@ -218,7 +234,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
          { "999MHz",   NULL },
          { NULL, NULL },
       },
-      "disabled"
+      "111MHz"
    },
    {
       "ppsspp_memstick_inserted",
