@@ -1111,7 +1111,7 @@ void PPGeDrawTextWrapped(std::string_view text, float x, float y, float wrapWidt
 	}
 
 	int zoom = (PSP_CoreParameter().pixelHeight + 479) / 480;
-	zoom = std::min(zoom, PSP_CoreParameter().renderScaleFactor);
+	zoom = std::min(zoom, std::max(1, (int)PSP_CoreParameter().renderScaleFactor));
 	float maxScaleDown = zoom == 1 ? 1.3f : 2.0f;
 
 	if (HasTextDrawer()) {

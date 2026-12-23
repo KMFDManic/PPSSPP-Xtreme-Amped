@@ -193,7 +193,7 @@ void CalculateDisplayOutputRect(const DisplayLayoutConfig &config, FRect *rc, fl
 			wDim = 272.0f;
 		}
 
-		int zoom = g_Config.iInternalResolution;
+		float zoom = g_Config.iInternalResolution;
 		if (zoom == 0) {
 			// Auto (1:1) mode, not super meaningful with integer scaling, but let's do something that makes
 			// some sense. use the longest dimension, just to have something. round down.
@@ -1294,7 +1294,7 @@ void PresentationCommon::CopyToOutput(const DisplayLayoutConfig &config) {
 	presentedThisFrame_ = true;
 }
 
-void PresentationCommon::CalculateRenderResolution(const DisplayLayoutConfig &config, int *width, int *height, int *scaleFactor, bool *upscaling, bool *ssaa) const {
+void PresentationCommon::CalculateRenderResolution(const DisplayLayoutConfig &config, int *width, int *height, float *scaleFactor, bool *upscaling, bool *ssaa) const {
 	// Check if postprocessing shader is doing upscaling as it requires native resolution
 	std::vector<const ShaderInfo *> shaderInfo;
 	if (!g_Config.vPostShaderNames.empty()) {
@@ -1308,7 +1308,7 @@ void PresentationCommon::CalculateRenderResolution(const DisplayLayoutConfig &co
 	int firstSSAAFilterLevel = shaderInfo.empty() ? 0 : shaderInfo.front()->SSAAFilterLevel;
 
 	// In auto mode (zoom == 0), round up to an integer zoom factor for the render size.
-	int zoom = g_Config.iInternalResolution;
+	float zoom = g_Config.iInternalResolution;
 	if (zoom == 0 || firstSSAAFilterLevel >= 2) {
 		// auto mode, use the longest dimension
 		if (!config.InternalRotationIsPortrait()) {
@@ -1319,7 +1319,7 @@ void PresentationCommon::CalculateRenderResolution(const DisplayLayoutConfig &co
 		if (firstSSAAFilterLevel >= 2)
 			zoom *= firstSSAAFilterLevel;
 	}
-	if (zoom <= 1 || firstIsUpscalingFilter)
+	if (zoom <= 0 || firstIsUpscalingFilter)
 		zoom = 1;
 
 	// Render targets have to fit in a texture. Framebuffers can be up to 1024 wide, but are usually 512 or less.
@@ -1348,13 +1348,13 @@ void PresentationCommon::CalculateRenderResolution(const DisplayLayoutConfig &co
 	}
 
 	if (IsVREnabled()) {
-		*width = 480 * zoom;
+		*width = (int)(480 * zoom + 0.001f);
 		*height = 480 * zoom;
 	} else {
 		// Note: We previously checked g_Config.IsPortrait (internal rotation) here but that was wrong -
 		// we still render at 480x272 * zoom.
-		*width = 480 * zoom;
-		*height = 272 * zoom;
+		*width = (int)(480 * zoom + 0.001f);
+		*height = (int)(272 * zoom + 0.001f);
 	}
 
 	*scaleFactor = zoom;

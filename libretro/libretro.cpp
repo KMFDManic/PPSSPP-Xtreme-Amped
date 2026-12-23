@@ -634,7 +634,7 @@ static void check_variables(CoreParameter &coreParam)
 
    struct retro_variable var = {0};
    std::string sTextureShaderName_prev;
-   int iInternalResolution_prev;
+   float iInternalResolution_prev = g_Config.iInternalResolution;
    int iTexScalingType_prev;
    int iTexScalingLevel_prev;
    int iMultiSampleLevel_prev;
@@ -833,26 +833,86 @@ static void check_variables(CoreParameter &coreParam)
    {
       iInternalResolution_prev = g_Config.iInternalResolution;
 
-      if (!strcmp(var.value, "480x272"))
-         g_Config.iInternalResolution = 1;
+      if (!strcmp(var.value, "120x68"))
+         g_Config.iInternalResolution = 0.25f;
+      else if (!strcmp(var.value, "144x81"))
+         g_Config.iInternalResolution = 0.30f;
+      else if (!strcmp(var.value, "168x95"))
+         g_Config.iInternalResolution = 0.35f;
+      else if (!strcmp(var.value, "192x108"))
+         g_Config.iInternalResolution = 0.40f;
+      else if (!strcmp(var.value, "216x122"))
+         g_Config.iInternalResolution = 0.45f;
+      else if (!strcmp(var.value, "240x136"))
+         g_Config.iInternalResolution = 0.50f;
+      else if (!strcmp(var.value, "264x149"))
+         g_Config.iInternalResolution = 0.55f;
+      else if (!strcmp(var.value, "288x163"))
+         g_Config.iInternalResolution = 0.60f;
+      else if (!strcmp(var.value, "312x176"))
+         g_Config.iInternalResolution = 0.65f;
+      else if (!strcmp(var.value, "336x190"))
+         g_Config.iInternalResolution = 0.70f;
+      else if (!strcmp(var.value, "360x204"))
+         g_Config.iInternalResolution = 0.75f;
+      else if (!strcmp(var.value, "384x217"))
+         g_Config.iInternalResolution = 0.80f;
+      else if (!strcmp(var.value, "408x231"))
+         g_Config.iInternalResolution = 0.85f;
+      else if (!strcmp(var.value, "432x244"))
+         g_Config.iInternalResolution = 0.90f;
+      else if (!strcmp(var.value, "456x258"))
+         g_Config.iInternalResolution = 0.95f;
+      else if (!strcmp(var.value, "480x272"))
+         g_Config.iInternalResolution = 1.00f;
+      else if (!strcmp(var.value, "600x340"))
+         g_Config.iInternalResolution = 1.25f;
+      else if (!strcmp(var.value, "720x408"))
+         g_Config.iInternalResolution = 1.50f;
+      else if (!strcmp(var.value, "840x476"))
+         g_Config.iInternalResolution = 1.75f;
       else if (!strcmp(var.value, "960x544"))
-         g_Config.iInternalResolution = 2;
+         g_Config.iInternalResolution = 2.00f;
+      else if (!strcmp(var.value, "1080x612"))
+         g_Config.iInternalResolution = 2.25f;
+      else if (!strcmp(var.value, "1200x680"))
+         g_Config.iInternalResolution = 2.50f;
+      else if (!strcmp(var.value, "1320x748"))
+         g_Config.iInternalResolution = 2.75f;
       else if (!strcmp(var.value, "1440x816"))
-         g_Config.iInternalResolution = 3;
+         g_Config.iInternalResolution = 3.00f;
+      else if (!strcmp(var.value, "1560x884"))
+         g_Config.iInternalResolution = 3.25f;
+      else if (!strcmp(var.value, "1680x952"))
+         g_Config.iInternalResolution = 3.50f;
+      else if (!strcmp(var.value, "1800x1020"))
+         g_Config.iInternalResolution = 3.75f;
       else if (!strcmp(var.value, "1920x1088"))
-         g_Config.iInternalResolution = 4;
+         g_Config.iInternalResolution = 4.00f;
+      else if (!strcmp(var.value, "2040x1156"))
+         g_Config.iInternalResolution = 4.25f;
+      else if (!strcmp(var.value, "2160x1224"))
+         g_Config.iInternalResolution = 4.50f;
+      else if (!strcmp(var.value, "2280x1292"))
+         g_Config.iInternalResolution = 4.75f;
       else if (!strcmp(var.value, "2400x1360"))
-         g_Config.iInternalResolution = 5;
+         g_Config.iInternalResolution = 5.00f;
+      else if (!strcmp(var.value, "2520x1428"))
+         g_Config.iInternalResolution = 5.25f;
+      else if (!strcmp(var.value, "2640x1496"))
+         g_Config.iInternalResolution = 5.50f;
+      else if (!strcmp(var.value, "2760x1564"))
+         g_Config.iInternalResolution = 5.75f;
       else if (!strcmp(var.value, "2880x1632"))
-         g_Config.iInternalResolution = 6;
+         g_Config.iInternalResolution = 6.00f;
       else if (!strcmp(var.value, "3360x1904"))
-         g_Config.iInternalResolution = 7;
+         g_Config.iInternalResolution = 7.00f;
       else if (!strcmp(var.value, "3840x2176"))
-         g_Config.iInternalResolution = 8;
+         g_Config.iInternalResolution = 8.00f;
       else if (!strcmp(var.value, "4320x2448"))
-         g_Config.iInternalResolution = 9;
+         g_Config.iInternalResolution = 9.00f;
       else if (!strcmp(var.value, "4800x2720"))
-         g_Config.iInternalResolution = 10;
+         g_Config.iInternalResolution = 10.00f;
 
       // Force resolution to 1x without hardware context
       if (backend == RETRO_HW_CONTEXT_NONE)

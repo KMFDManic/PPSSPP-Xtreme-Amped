@@ -104,7 +104,7 @@ struct CoreParameter {
 	u32 disabledGPUFeatures = 0;
 
 	// Internal PSP rendering resolution and scale factor.
-	int renderScaleFactor = 1;
+	float renderScaleFactor = 1.0f;
 	int renderWidth = 0;
 	int renderHeight = 0;
 

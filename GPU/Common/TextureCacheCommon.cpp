@@ -1546,13 +1546,13 @@ VirtualFramebuffer *TextureCacheCommon::SetTextureFramebuffer(const AttachCandid
 }
 
 bool TextureCacheCommon::GetFramebufferTextureDebug(const VirtualFramebuffer *vfb, RasterChannel channel, GPUDebugBuffer &buffer) {
-	u8 sf = vfb->renderScaleFactor;
+	float sf = vfb->renderScaleFactor;
 	int x = gstate_c.curTextureXOffset * sf;
 	int y = gstate_c.curTextureYOffset * sf;
 	int desiredW = gstate.getTextureWidth(0) * sf;
 	int desiredH = gstate.getTextureHeight(0) * sf;
-	int w = std::min(desiredW, vfb->bufferWidth * sf - x);
-	int h = std::min(desiredH, vfb->bufferHeight * sf - y);
+	int w = std::min(desiredW, (int)(vfb->bufferWidth * sf) - x);
+	int h = std::min(desiredH, (int)(vfb->bufferHeight * sf) - y);
 
 	bool retval;
 	if (channel == RASTER_DEPTH) {
@@ -1694,7 +1694,7 @@ void TextureCacheCommon::LoadClut(u32 clutAddr, u32 loadBytes, GPURecord::Record
 			const int totalPixelsOffset = clutRenderOffset_ / fb_bpp;
 			const int clutYOffset = totalPixelsOffset / chosenFramebuffer->fb_stride;
 			const int clutXOffset = totalPixelsOffset % chosenFramebuffer->fb_stride;
-			const int scale = chosenFramebuffer->renderScaleFactor;
+			const float scale = chosenFramebuffer->renderScaleFactor;
 
 			// Copy the pixels to our temp clut, scaling down if needed and wrapping.
 			framebufferManager_->BlitUsingRaster(
