@@ -681,6 +681,9 @@ static void check_variables(CoreParameter &coreParam)
    var.key = "ppsspp_xtreme_gpu_block_transfer";
    g_XtremeGPUBlockTransfer = environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value && !strcmp(var.value, "enabled");
 
+   var.key = "ppsspp_xtreme_host_throttle";
+   __DisplaySetXtremeHostThrottle(!(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value && !strcmp(var.value, "disabled")));
+
    var.key = "ppsspp_xtreme_forced_fps";
    __DisplaySetXtremeForcedFPS(environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? atoi(var.value) : 0);
 

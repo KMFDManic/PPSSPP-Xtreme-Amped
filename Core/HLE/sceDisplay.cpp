@@ -225,6 +225,16 @@ static u64 lastVblankTicks = 0;
 static u64 pacedFrameDoneTicks = 0;
 // Xtreme: option updates may arrive from the frontend thread.
 static std::atomic<int> xtremeForcedFPS{0};
+static std::atomic<bool> xtremeHostThrottle{true};
+
+void __DisplaySetXtremeHostThrottle(bool enabled) {
+	xtremeHostThrottle.store(enabled, std::memory_order_relaxed);
+}
+
+// Xtreme: bypass host waits only, preserving network and hardcore timing restrictions.
+static bool XtremeHostWaitEnabled() {
+	return xtremeHostThrottle.load(std::memory_order_relaxed) || !NetworkAllowSpeedControl() || Achievements::HardcoreModeActive();
+}
 static int xtremePaceFPS = 0;
 static int xtremePaceRemainder = 0;
 static bool flippedSincePacedFrame = false;
@@ -257,7 +267,7 @@ static bool UseLagSync() {
 
 // Whether lag sync should be pacing right now: on, and not fallen back to bursts.
 static bool WantLagSyncPacing() {
-	return UseLagSync() && !lagSyncBursting;
+	return XtremeHostWaitEnabled() && UseLagSync() && !lagSyncBursting;
 }
 
 static void ResetLagSyncBase() {
@@ -665,7 +675,7 @@ static void DoFrameTiming(bool throttle, bool *skipFrame, float scaledTimestep, 
 
 	// Lag sync paces emulation already. A wait here too would be out of phase with it, and it would race
 	// to catch up afterwards.
-	if (curFrameTime < nextFrameTime && throttle && !lagSyncScheduled) {
+	if (curFrameTime < nextFrameTime && throttle && !lagSyncScheduled && XtremeHostWaitEnabled()) {
 		// If time gap is huge just jump (somebody fast-forwarded)
 		if (nextFrameTime - curFrameTime > 2*scaledTimestep) {
 			nextFrameTime = curFrameTime;
@@ -689,7 +699,7 @@ static void DoFrameTiming(bool throttle, bool *skipFrame, float scaledTimestep, 
 
 static void DoFrameIdleTiming() {
 	PROFILE_THIS_SCOPE("timing");
-	if (!FrameTimingThrottled() || !g_Config.bEnableSound || wasPaused || lagSyncScheduled) {
+	if (!XtremeHostWaitEnabled() || !FrameTimingThrottled() || !g_Config.bEnableSound || wasPaused || lagSyncScheduled) {
 		return;
 	}
 
@@ -1080,7 +1090,7 @@ void hleLagSync(u64 userdata, int cyclesLate) {
 	// This event (optionally) runs every 1ms to sync with the real world.
 	PROFILE_THIS_SCOPE("timing");
 
-	if (!FrameTimingThrottled()) {
+	if (!XtremeHostWaitEnabled() || !FrameTimingThrottled()) {
 		lagSyncScheduled = false;
 		return;
 	}

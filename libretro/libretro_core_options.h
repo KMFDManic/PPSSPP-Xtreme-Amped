@@ -247,6 +247,16 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       "disabled"
    },
    {
+      "ppsspp_xtreme_host_throttle",
+      "Xtreme Host Throttle",
+      NULL,
+      "Disable internal host timing waits for performance. Frontend audio and video synchronization may still limit speed. Enabled retains original timing.",
+      NULL,
+      "video",
+      BOOL_OPTIONS,
+      "enabled"
+   },
+   {
       "ppsspp_xtreme_forced_fps",
       "Xtreme Forced FPS",
       NULL,
