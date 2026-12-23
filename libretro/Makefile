@@ -300,6 +300,13 @@ else ifneq (,$(findstring armv,$(platform)))
 	ifneq (,$(findstring gles,$(platform)))
 		GLES := 1
 		GL_LIB := -lGLESv2 -lEGL
+		# Xtreme: use GLES/EGL stubs when available.
+		ifeq ($(platform),armv-gles-neon-hardfloat)
+			ifneq ($(wildcard /opt/gles-stubs/include/GLES2/gl2.h),)
+				INCFLAGS += -I/opt/gles-stubs/include
+				LDFLAGS += -L/opt/gles-stubs/lib
+			endif
+		endif
 		LDFLAGS += -lGLESv2 -lEGL
 	else
 		GL_LIB := -lGL
