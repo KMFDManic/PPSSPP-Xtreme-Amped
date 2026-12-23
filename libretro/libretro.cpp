@@ -1380,7 +1380,7 @@ void retro_set_controller_port_device(unsigned port, unsigned device)
 void retro_get_system_info(struct retro_system_info *info)
 {
    *info = {};
-   info->library_name     = "PPSSPP";
+   info->library_name     = "PPSSPP Xtreme Amped";
    info->library_version  = PPSSPP_GIT_VERSION;
    info->need_fullpath    = true;
    info->valid_extensions = "elf|iso|cso|prx|pbp|chd";

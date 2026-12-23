@@ -51,7 +51,7 @@ GPUDIR			= $(CORE_DIR)/GPU
 NATIVEDIR		= $(CORE_DIR)/native
 EXTDIR			= $(CORE_DIR)/ext
 
-TARGET_NAME := ppsspp
+TARGET_NAME := km_ppsspp-xtreme-amped
 
 # Unix
 ifneq (,$(findstring unix,$(platform)))

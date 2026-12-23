@@ -250,7 +250,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       NULL,
       "system",
       BOOL_OPTIONS,
-      "disabled"
+      "enabled"
    },
    {
       "ppsspp_cheats_refresh",
@@ -439,7 +439,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
       NULL,
       "video",
       BOOL_OPTIONS,
-      "enabled"
+      "disabled"
    },
    {
       "ppsspp_detect_vsync_swap_interval",
@@ -464,7 +464,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
          { "Up to 2",   NULL },
          { NULL, NULL },
       },
-      "Up to 1"
+      "No buffer"
    },
    {
       "ppsspp_depth_raster",
@@ -481,7 +481,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
          { "always_on", "Always on" },
          { NULL, NULL },
       },
-      "default"
+      "off"
    },
    {
       "ppsspp_button_preference",
@@ -583,7 +583,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
          { "Aggressive", NULL },
          { NULL, NULL },
       },
-      "disabled"
+      "Aggressive"
    },
    {
       "ppsspp_texture_scaling_type",
@@ -659,7 +659,7 @@ struct retro_core_option_v2_definition option_defs_us[] = {
          { "16x",      NULL },
          { NULL, NULL },
       },
-      "16x"
+      "disabled"
    },
    {
       "ppsspp_texture_filtering",
